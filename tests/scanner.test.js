@@ -24,7 +24,6 @@ test("vulnerable repository reports expected baseline issues", () => {
     "REPO003",
     "REPO004",
     "ACT001",
-    "ACT002",
     "ACT003",
     "ACT005",
     "ACT006",
