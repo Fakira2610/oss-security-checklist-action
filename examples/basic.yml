@@ -1,0 +1,20 @@
+name: OSS Security Checklist
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6 # Replace with a reviewed full commit SHA.
+      - uses: akira2610/oss-security-checklist-action@v0.1.0
+        with:
+          fail-on-severity: high
+          report-format: markdown

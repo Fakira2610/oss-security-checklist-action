@@ -1,0 +1,30 @@
+{
+  "name": "oss-security-checklist-action",
+  "version": "0.1.0",
+  "description": "A lightweight GitHub Action and CLI for checking essential security hygiene in open-source repositories.",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "oss-security-checklist": "bin/oss-security-checklist.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "scan": "node bin/oss-security-checklist.js scan .",
+    "rules": "node bin/oss-security-checklist.js rules"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akira2610/oss-security-checklist-action.git"
+  },
+  "keywords": [
+    "github-actions",
+    "security",
+    "oss",
+    "devsecops",
+    "supply-chain-security"
+  ]
+}

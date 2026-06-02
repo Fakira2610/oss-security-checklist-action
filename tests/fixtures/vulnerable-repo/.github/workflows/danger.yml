@@ -1,0 +1,12 @@
+name: Dangerous workflow
+on:
+  pull_request_target:
+permissions: write-all
+jobs:
+  risky:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo "${{ github.event.pull_request.title }}"
+      - run: echo "${{ github.event.issue.body }}"
+      - run: echo "${{ github.head_ref }}"

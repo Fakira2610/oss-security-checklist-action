@@ -1,0 +1,37 @@
+name: OSS Security Checklist
+description: Check essential security hygiene in open-source repositories.
+author: akira2610
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Repository path to scan.
+    required: false
+    default: .
+  fail-on-severity:
+    description: Fail when a finding at or above this severity exists. Use none, low, medium, high, or critical.
+    required: false
+    default: high
+  report-format:
+    description: Report format written to disk. Use markdown or json.
+    required: false
+    default: markdown
+  output-file:
+    description: Optional report path. Defaults to security-checklist-report.md or .json.
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: Security baseline score from 0 to 100.
+  finding-count:
+    description: Number of findings.
+  report-path:
+    description: Path to the generated report.
+
+runs:
+  using: node24
+  main: src/index.js
