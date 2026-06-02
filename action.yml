@@ -16,7 +16,7 @@ inputs:
     required: false
     default: high
   report-format:
-    description: Report format written to disk. Use markdown or json.
+    description: Report format written to disk. Use markdown, json, or sarif.
     required: false
     default: markdown
   output-file:

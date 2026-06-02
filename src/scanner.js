@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { loadConfig } = require("./config");
 const { RULES, RECOMMENDATIONS } = require("./rules");
 
 const WEIGHTS = { critical: 25, high: 15, medium: 7, low: 2 };
@@ -110,7 +111,29 @@ function countBySeverity(findings) {
   );
 }
 
-function scanRepository(root) {
+function countPenalty(findings) {
+  return findings.reduce((sum, item) => sum + WEIGHTS[item.severity], 0);
+}
+
+function applyIgnores(findings, ignoreRules) {
+  if (!ignoreRules.length) {
+    return { findings, ignoredFindings: [] };
+  }
+
+  const ignoredFindings = [];
+  const activeFindings = [];
+  const ignoreMap = new Map(ignoreRules.map((entry) => [entry.rule, entry.reason]));
+
+  for (const item of findings) {
+    const reason = ignoreMap.get(item.id);
+    if (reason) ignoredFindings.push({ ...item, ignored: true, ignoredReason: reason });
+    else activeFindings.push(item);
+  }
+
+  return { findings: activeFindings, ignoredFindings };
+}
+
+function scanRepository(root, options = {}) {
   const absoluteRoot = path.resolve(root);
   if (!fs.existsSync(absoluteRoot))
     throw new Error(`Repository path does not exist: ${absoluteRoot}`);
@@ -146,15 +169,23 @@ function scanRepository(root) {
   for (const file of walk(workflowDir).filter(isWorkflow))
     findings.push(...scanWorkflow(absoluteRoot, file));
 
-  const penalty = findings.reduce(
-    (sum, item) => sum + WEIGHTS[item.severity],
-    0,
+  const config = options.config || loadConfig(absoluteRoot);
+  const { findings: activeFindings, ignoredFindings } = applyIgnores(
+    findings,
+    config.ignore || [],
   );
+  const penalty = countPenalty(activeFindings);
   return {
     repository: absoluteRoot,
     score: Math.max(0, 100 - penalty),
-    findings,
-    counts: countBySeverity(findings),
+    findings: activeFindings,
+    ignoredFindings,
+    counts: countBySeverity(activeFindings),
+    ignoredCounts: countBySeverity(ignoredFindings),
+    config: {
+      path: config.path,
+      ignore: config.ignore || [],
+    },
   };
 }
 

@@ -3,11 +3,11 @@
 
 const path = require('node:path');
 const { scanRepository, RULES } = require('../src/scanner');
-const { renderConsole, renderMarkdown, renderJson, writeReport } = require('../src/reporters');
+const { renderConsole, renderMarkdown, renderJson, renderSarif, writeReport } = require('../src/reporters');
 
 function usage() {
   console.log(`Usage:
-  oss-security-checklist scan [path] [--format console|markdown|json] [--output file]
+  oss-security-checklist scan [path] [--format console|markdown|json|sarif] [--output file]
   oss-security-checklist rules
 `);
 }
@@ -38,6 +38,7 @@ const report = scanRepository(target);
 let rendered;
 if (format === 'json') rendered = renderJson(report);
 else if (format === 'markdown') rendered = renderMarkdown(report);
+else if (format === 'sarif') rendered = renderSarif(report);
 else rendered = renderConsole(report);
 
 console.log(rendered);

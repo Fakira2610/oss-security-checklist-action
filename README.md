@@ -50,8 +50,27 @@ For production workflows, pin third-party actions to a reviewed full commit SHA.
 node bin/oss-security-checklist.js scan .
 node bin/oss-security-checklist.js scan . --format markdown
 node bin/oss-security-checklist.js scan . --format json --output security-checklist-report.json
+node bin/oss-security-checklist.js scan . --format sarif --output security-checklist-report.sarif
 node bin/oss-security-checklist.js rules
 ```
+
+## Configuration
+
+You can optionally add `.oss-security-checklist.yml` at the repository root:
+
+```yaml
+ignore:
+  - rule: REPO003
+    reason: Documentation is maintained in a separate repository.
+```
+
+Rules listed under `ignore` are excluded from the score and are reported separately. Each ignored rule must include a non-empty `reason`. Invalid config files fail fast with a clear error message.
+
+The config format is intentionally small and deterministic:
+
+- only a top-level `ignore:` key is supported
+- each ignored item must define `rule` and `reason`
+- ignored findings still appear in reports for auditability
 
 ## Example output
 
@@ -60,11 +79,22 @@ OSS Security Checklist
 Repository: /path/to/repository
 Score: 71 / 100
 Findings: 0 critical, 1 high, 2 medium, 0 low
+Ignored: 0 critical, 0 high, 0 medium, 0 low
 
 HIGH ACT001 .github/workflows/ci.yml:12
-Third-party action is not pinned to a full commit SHA.
-Recommendation: Pin the action to a reviewed 40-character commit SHA.
+Action is not pinned to a full commit SHA
+Severity: high
+Recommendation: Pin the action to a reviewed 40-character commit SHA. Keep the release tag as an inline comment for readability.
 ```
+
+## Report formats
+
+All report formats expose the repository path, score, severity counts, rule ID, severity, file path, line number when available, and recommendation text.
+
+- `console`: human-readable terminal output
+- `markdown`: CI summaries and review-friendly reports
+- `json`: structured report for scripts and automation
+- `sarif`: SARIF 2.1.0 JSON for code scanning integrations and other tooling
 
 ## Scope and limitations
 
@@ -77,11 +107,7 @@ npm test
 node bin/oss-security-checklist.js scan tests/fixtures/vulnerable-repo
 ```
 
-## Roadmap
-
-- `v0.1.0`: deterministic baseline rules, CLI, GitHub Action, Markdown and JSON reports
-- `v0.2.0`: SARIF output, workflow annotations, configuration file, justified ignores
-- `v0.3.0`: optional explain mode and safe remediation drafts
+See [docs/roadmap.md](docs/roadmap.md) for the public roadmap.
 
 ## Contributing
 
